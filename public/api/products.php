@@ -149,7 +149,25 @@ try {
             break;
 
         case 'PUT':
-            send_json(501, ['error' => 'not implemented']);
+            if ($id === null) {
+                send_json(400, ['error' => 'id is required']);
+            }
+            $existing = find_product($pdo, $id);
+            if ($existing === null) {
+                not_found();
+            }
+            $body = read_json_body();
+            if ($body === null) {
+                validation_error(['body' => 'request body must be a JSON object']);
+            }
+            // Fields left out of the body keep their current values.
+            [$errors, $clean] = validate_product(array_merge($existing, $body));
+            if ($errors) {
+                validation_error($errors);
+            }
+            $stmt = $pdo->prepare('UPDATE products SET name = :name, price = :price, stock = :stock WHERE id = :id');
+            $stmt->execute([':name' => $clean['name'], ':price' => $clean['price'], ':stock' => $clean['stock'], ':id' => $id]);
+            send_json(200, find_product($pdo, $id));
             break;
 
         case 'DELETE':
