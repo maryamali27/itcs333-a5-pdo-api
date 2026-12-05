@@ -11,7 +11,7 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/../../src/db.php';
 
 /** Send a JSON response with the given status code and stop. */
-function send_json(int $status, $data): void
+function send_json(int $status, array $data): void
 {
     http_response_code($status);
     echo json_encode($data);
