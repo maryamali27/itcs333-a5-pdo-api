@@ -135,7 +135,17 @@ try {
             break;
 
         case 'POST':
-            send_json(501, ['error' => 'not implemented']);
+            $body = read_json_body();
+            if ($body === null) {
+                validation_error(['body' => 'request body must be a JSON object']);
+            }
+            [$errors, $clean] = validate_product($body);
+            if ($errors) {
+                validation_error($errors);
+            }
+            $stmt = $pdo->prepare('INSERT INTO products (name, price, stock) VALUES (:name, :price, :stock)');
+            $stmt->execute([':name' => $clean['name'], ':price' => $clean['price'], ':stock' => $clean['stock']]);
+            send_json(201, find_product($pdo, (int) $pdo->lastInsertId()));
             break;
 
         case 'PUT':
