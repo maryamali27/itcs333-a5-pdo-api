@@ -171,7 +171,15 @@ try {
             break;
 
         case 'DELETE':
-            send_json(501, ['error' => 'not implemented']);
+            if ($id === null) {
+                send_json(400, ['error' => 'id is required']);
+            }
+            $stmt = $pdo->prepare('DELETE FROM products WHERE id = :id');
+            $stmt->execute([':id' => $id]);
+            if ($stmt->rowCount() === 0) {
+                not_found();
+            }
+            send_json(200, ['deleted' => true]);
             break;
 
         default:
