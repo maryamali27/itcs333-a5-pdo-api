@@ -60,7 +60,7 @@ function validate_product(array $in): array
     // name: required string, 1–100 chars after trimming
     $name = $in['name'] ?? null;
     if (!is_string($name) || trim($name) === '') {
-        $errors['name'] = 'name is required';
+        $errors['name'] = 'name is required and must be a non-empty string';
     } elseif (mb_strlen(trim($name)) > 100) {
         $errors['name'] = 'name must be at most 100 characters';
     } else {
@@ -69,7 +69,7 @@ function validate_product(array $in): array
 
     // price: required number >= 0
     $price = $in['price'] ?? null;
-    if ($price === null || is_bool($price) || !is_numeric($price)) {
+    if ($price === null || is_bool($price) || !is_numeric($price) || !is_finite((float) $price)) {
         $errors['price'] = 'price is required and must be a number';
     } elseif ((float) $price < 0) {
         $errors['price'] = 'price must be >= 0';
