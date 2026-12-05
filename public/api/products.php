@@ -122,7 +122,16 @@ try {
 
     switch ($method) {
         case 'GET':
-            send_json(501, ['error' => 'not implemented']);
+            if ($id !== null) {
+                $product = find_product($pdo, $id);
+                if ($product === null) {
+                    not_found();
+                }
+                send_json(200, $product);
+            }
+            $stmt = $pdo->prepare('SELECT id, name, price, stock FROM products ORDER BY id');
+            $stmt->execute();
+            send_json(200, array_map('format_row', $stmt->fetchAll()));
             break;
 
         case 'POST':
